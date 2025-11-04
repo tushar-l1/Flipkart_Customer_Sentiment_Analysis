@@ -2,19 +2,15 @@ from flask import Flask, render_template, request
 import sys
 import os
 
-# Add the current directory to Python path to import our modules
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 app = Flask(__name__)
 
-# Initialize components with error handling
 try:
-    # Import our existing sentiment analysis components
     from src.text_preprocessor import TextPreprocessor
     from src.sentiment_analyzer import SentimentAnalyzer
     from src.complaint_classifier import ComplaintClassifier
     
-    # Initialize our existing components (same as main.py)
     text_processor = TextPreprocessor()
     sentiment_analyzer = SentimentAnalyzer()
     complaint_classifier = ComplaintClassifier()
@@ -33,7 +29,6 @@ except Exception as e:
 def index():
     result = None
     
-    # Check if system is ready
     if not SYSTEM_READY:
         result = {
             'overall_sentiment': 'error',
@@ -47,20 +42,14 @@ def index():
         
         if review_text:
             try:
-                # Use the exact same analysis process as main.py
-                
-                # Step 1: Preprocess text
                 processed_result = text_processor.preprocess_pipeline(review_text)
                 
-                # Step 2: Analyze sentiment
                 sentiment_result = sentiment_analyzer.comprehensive_sentiment_analysis(review_text)
                 
-                # Step 3: Classify complaint (if negative)
                 classification_result = None
                 if sentiment_result['overall_sentiment'] == 'negative':
                     classification_result = complaint_classifier.classify_complaint(review_text)
                 
-                # Prepare result for template
                 result = {
                     'overall_sentiment': sentiment_result['overall_sentiment'],
                     'confidence': sentiment_result['confidence'],

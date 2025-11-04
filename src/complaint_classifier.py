@@ -1,8 +1,3 @@
-"""
-Intelligent Complaint Classification System
-Automatically categorizes customer support tickets into relevant categories
-"""
-
 import re
 from typing import Dict, List, Tuple
 from collections import Counter
@@ -12,10 +7,8 @@ from sklearn.pipeline import Pipeline
 import numpy as np
 
 class ComplaintClassifier:
-    """Intelligent complaint categorization system"""
     
     def __init__(self):
-        # Define complaint categories with keywords and patterns
         self.categories = {
             'technical_issues': {
                 'keywords': [
@@ -103,7 +96,6 @@ class ComplaintClassifier:
             }
         }
         
-        # Priority weights for different categories
         self.category_priorities = {
             'technical_issues': 0.8,
             'billing_issues': 0.9,
@@ -114,15 +106,6 @@ class ComplaintClassifier:
         }
     
     def extract_category_features(self, text: str) -> Dict:
-        """
-        Extract features for each category from text
-        
-        Args:
-            text: Text to analyze
-            
-        Returns:
-            Dictionary with category scores
-        """
         text_lower = text.lower()
         category_scores = {}
         
@@ -131,21 +114,18 @@ class ComplaintClassifier:
             matched_keywords = []
             matched_patterns = []
             
-            # Check keywords
             for keyword in info['keywords']:
                 if keyword in text_lower:
                     count = text_lower.count(keyword)
-                    score += count * 2  # Weight keyword matches
+                    score += count * 2
                     matched_keywords.extend([keyword] * count)
             
-            # Check patterns
             for pattern in info['patterns']:
                 matches = re.findall(pattern, text_lower)
                 if matches:
-                    score += len(matches) * 3  # Weight pattern matches higher
+                    score += len(matches) * 3
                     matched_patterns.extend(matches)
             
-            # Apply category priority weight
             weighted_score = score * self.category_priorities[category]
             
             category_scores[category] = {
@@ -160,20 +140,8 @@ class ComplaintClassifier:
         return category_scores
     
     def classify_complaint(self, text: str, threshold: float = 0.1) -> Dict:
-        """
-        Classify complaint into categories
-        
-        Args:
-            text: Complaint text to classify
-            threshold: Minimum score threshold for classification
-            
-        Returns:
-            Classification results
-        """
-        # Extract category features
         category_scores = self.extract_category_features(text)
         
-        # Calculate total score for normalization
         total_score = sum(scores['weighted_score'] for scores in category_scores.values())
         
         if total_score == 0:
@@ -185,22 +153,18 @@ class ComplaintClassifier:
                 'analysis': category_scores
             }
         
-        # Calculate probabilities
         category_probabilities = {}
         for category, scores in category_scores.items():
             probability = scores['weighted_score'] / total_score
             category_probabilities[category] = probability
         
-        # Find categories above threshold
         matched_categories = [
             (category, prob) for category, prob in category_probabilities.items()
             if prob >= threshold
         ]
         
-        # Sort by probability
         matched_categories.sort(key=lambda x: x[1], reverse=True)
         
-        # Determine primary category
         if matched_categories:
             primary_category = matched_categories[0][0]
             confidence = matched_categories[0][1]
@@ -208,9 +172,8 @@ class ComplaintClassifier:
             primary_category = 'general_inquiry'
             confidence = 0.0
         
-        # Generate category summary
         category_summary = []
-        for category, probability in matched_categories[:3]:  # Top 3 categories
+        for category, probability in matched_categories[:3]:
             category_info = self.categories[category]
             summary = {
                 'category': category,
@@ -232,7 +195,6 @@ class ComplaintClassifier:
         }
     
     def get_category_description(self, category: str) -> str:
-        """Get human-readable description of category"""
         if category in self.categories:
             return self.categories[category]['description']
         elif category == 'general_inquiry':
@@ -241,19 +203,9 @@ class ComplaintClassifier:
             return 'Unknown category'
     
     def suggest_routing(self, classification_result: Dict) -> Dict:
-        """
-        Suggest routing based on classification results
-        
-        Args:
-            classification_result: Result from classify_complaint
-            
-        Returns:
-            Routing suggestions
-        """
         primary_category = classification_result['primary_category']
         confidence = classification_result['confidence']
         
-        # Define routing rules
         routing_rules = {
             'technical_issues': {
                 'department': 'Technical Support',
@@ -301,10 +253,8 @@ class ComplaintClassifier:
         
         routing_info = routing_rules.get(primary_category, routing_rules['general_inquiry'])
         
-        # Determine if escalation is needed
         needs_escalation = confidence >= routing_info['escalation_threshold']
         
-        # Adjust priority based on confidence and multi-category
         priority = routing_info['priority']
         if classification_result.get('is_multi_category', False):
             if priority == 'low':
@@ -323,7 +273,6 @@ class ComplaintClassifier:
         }
     
     def _get_recommended_actions(self, category: str, confidence: float) -> List[str]:
-        """Get recommended actions based on category and confidence"""
         actions = []
         
         if confidence >= 0.8:

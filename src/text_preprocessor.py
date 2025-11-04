@@ -15,7 +15,6 @@ class TextPreprocessor:
         self.lemmatizer = WordNetLemmatizer()
         self.stop_words = set(stopwords.words('english'))
         
-        # Keep sentiment words that are important for analysis
         self.keep_words = {
             'not', 'no', 'never', 'nothing', 'nowhere', 'neither', 'nobody', 'none',
             'very', 'really', 'extremely', 'totally', 'completely', 'absolutely',
@@ -40,7 +39,6 @@ class TextPreprocessor:
         text = re.sub(r'\S+@\S+', '[EMAIL]', text)
         text = re.sub(r'\b\d{3}[-.]?\d{3}[-.]?\d{4}\b', '[PHONE]', text)
         
-        # Handle common contractions for better sentiment analysis
         contractions = {
             "won't": "will not", "can't": "cannot", "n't": " not",
             "'re": " are", "'ve": " have", "'ll": " will",
@@ -58,77 +56,43 @@ class TextPreprocessor:
         text = self.clean_text(text)
         tokens = word_tokenize(text)
         
-        # Remove punctuation but keep emoticons and special characters that matter
         filtered_tokens = []
         for token in tokens:
-            # Keep tokens that are not just punctuation
             if token not in string.punctuation or token in ['!', '?', '...']:
-                # Keep alphanumeric tokens and important symbols
                 if token.isalnum() or token in ['!', '?', '...', '[URL]', '[EMAIL]', '[PHONE]']:
                     filtered_tokens.append(token)
         
         return filtered_tokens
     
     def remove_stopwords(self, tokens: List[str]) -> List[str]:
-        """
-        Remove stopwords while keeping sentiment-important words
-        
-        Args:
-            tokens: List of tokens
-            
-        Returns:
-            Filtered tokens
-        """
         return [token for token in tokens if token.lower() not in self.stop_words]
     
     def lemmatize_tokens(self, tokens: List[str]) -> List[str]:
-        """
-        Lemmatize tokens to their base forms
-        
-        Args:
-            tokens: List of tokens to lemmatize
-            
-        Returns:
-            Lemmatized tokens
-        """
         lemmatized = []
         
-        # Get POS tags for better lemmatization
         pos_tags = pos_tag(tokens)
         
         for token, pos in pos_tags:
-            # Convert POS tag to WordNet format
             wordnet_pos = self._get_wordnet_pos(pos)
             
-            # Lemmatize with POS tag
             lemma = self.lemmatizer.lemmatize(token.lower(), wordnet_pos)
             lemmatized.append(lemma)
         
         return lemmatized
     
     def _get_wordnet_pos(self, treebank_tag: str) -> str:
-        """Convert treebank POS tag to WordNet POS tag"""
         if treebank_tag.startswith('J'):
-            return 'a'  # adjective
+            return 'a'
         elif treebank_tag.startswith('V'):
-            return 'v'  # verb
+            return 'v'
         elif treebank_tag.startswith('N'):
-            return 'n'  # noun
+            return 'n'
         elif treebank_tag.startswith('R'):
-            return 'r'  # adverb
+            return 'r'
         else:
-            return 'n'  # default to noun
+            return 'n'
     
     def extract_entities(self, text: str) -> Dict[str, List[str]]:
-        """
-        Extract named entities from text using spaCy
-        
-        Args:
-            text: Text to analyze
-            
-        Returns:
-            Dictionary of entity types and their values
-        """
         entities = {
             'products': [],
             'organizations': [],
@@ -158,35 +122,18 @@ class TextPreprocessor:
         return entities
     
     def preprocess_pipeline(self, text: str, include_entities: bool = True) -> Dict:
-        """
-        Complete preprocessing pipeline
-        
-        Args:
-            text: Raw text to process
-            include_entities: Whether to extract entities
-            
-        Returns:
-            Dictionary with processed text and metadata
-        """
-        # Original text
         original_text = text
         
-        # Clean text
         cleaned_text = self.clean_text(text)
         
-        # Tokenize
         tokens = self.tokenize_text(cleaned_text)
         
-        # Remove stopwords
         filtered_tokens = self.remove_stopwords(tokens)
         
-        # Lemmatize
         lemmatized_tokens = self.lemmatize_tokens(filtered_tokens)
         
-        # Extract entities if requested
         entities = self.extract_entities(original_text) if include_entities else {}
         
-        # Create processed text
         processed_text = ' '.join(lemmatized_tokens)
         
         return {
@@ -202,15 +149,6 @@ class TextPreprocessor:
         }
     
     def extract_complaint_keywords(self, text: str) -> List[str]:
-        """
-        Extract keywords that indicate specific complaint types
-        
-        Args:
-            text: Text to analyze
-            
-        Returns:
-            List of complaint-related keywords
-        """
         complaint_keywords = {
             'technical': [
                 'crash', 'bug', 'error', 'broken', 'not working', 'freeze', 'slow',

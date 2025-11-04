@@ -1,8 +1,3 @@
-"""
-Sample Customer Support Tickets for Sentiment Analysis
-Realistic customer complaints across different categories and sentiment levels
-"""
-
 SAMPLE_TICKETS = [
     {
         "id": "TICKET_001",
